@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>نداء الأمن — الحرم</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#06090e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="نداء الأمن">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ═══════════════════════════════════════════
+       TOKENS
+    ═══════════════════════════════════════════ */
+    :root {
+      --bg:       #06090e;
+      --bg2:      #0c1220;
+      --bg3:      #111c2e;
+      --bg4:      #162035;
+      --border:   #1e3355;
+      --amber:    #f5a623;
+      --amber-lo: rgba(245,166,35,.1);
+      --green:    #00e676;
+      --green-lo: rgba(0,230,118,.08);
+      --red:      #ff3d3d;
+      --red-lo:   rgba(255,61,61,.08);
+      --blue:     #29b6f6;
+      --text:     #dce8f5;
+      --dim:      #4a6480;
+      --dim2:     #2a3f55;
+      --r: 'IBM Plex Sans Arabic', sans-serif;
+      --e: 'Rajdhani', sans-serif;
+    }
+
+    *, *::before, *::after {
+      margin: 0; padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--r);
+    }
+
+    /* Scanlines */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 3px,
+        rgba(0,0,0,.06) 3px, rgba(0,0,0,.06) 4px
+      );
+      pointer-events: none;
+      z-index: 9000;
+    }
+
+    /* ═══════════════════════════════════════════
+       SCREENS WRAPPER
+    ═══════════════════════════════════════════ */
+    .screen { display: none; flex-direction: column; height: 100dvh; }
+    .screen.active { display: flex; }
+
+    /* ═══════════════════════════════════════════
+       LOGIN SCREEN
+    ═══════════════════════════════════════════ */
+    #s-login {
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(20,50,90,.6) 0%, transparent 70%),
+        var(--bg);
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .brand-tag {
+      font-family: var(--e);
+      font-size: 10px;
+      letter-spacing: 5px;
+      color: var(--amber);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .brand-name {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -.5px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--dim);
+    }
+
+    /* Decorative line */
+    .brand::before {
+      content: '';
+      display: block;
+      width: 60px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--amber), transparent);
+      margin: 0 auto 16px;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 24px;
+      box-shadow: 0 4px 60px rgba(0,0,0,.5), 0 0 40px rgba(245,166,35,.04);
+    }
+
+    .field { margin-bottom: 14px; }
+
+    .field label {
+      display: block;
+      font-family: var(--e);
+      font-size: 10px;
+      letter-spacing: 2.5px;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 13px 14px;
+      font-size: 15px;
+      font-family: var(--r);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      appearance: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245,166,35,.1);
+    }
+
+    .field select option { background: var(--bg2); }
+
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn-join {
+      width: 100%;
+      margin-top: 6px;
+      padding: 15px;
+      background: var(--amber);
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: var(--r);
+      cursor: pointer;
+      letter-spacing: .5px;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn-join:active { opacity: .85; transform: scale(.99); }
+
+    /* ═══════════════════════════════════════════
+       MAIN SCREEN
+    ═══════════════════════════════════════════ */
+    #s-main { overflow: hidden; }
+
+    /* ── Topbar ─────────────────────────────── */
+    .topbar {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: env(safe-area-inset-top, 0) 0 0;
+      flex-shrink: 0;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+    }
+
+    .tb-left { display: flex; align-items: center; gap: 10px; }
+
+    .live-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      flex-shrink: 0;
+      animation: livePulse 2s infinite;
+    }
+    @keyframes livePulse {
+      0%,100% { opacity: 1; box-shadow: 0 0 8px var(--green); }
+      50% { opacity: .5; box-shadow: 0 0 3px var(--green); }
+    }
+
+    .channel-name {
+      font-family: var(--e);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--amber);
+    }
+    .online-badge {
+      font-size: 11px;
+      color: var(--dim);
+      margin-top: 1px;
+    }
+
+    .tb-right { text-align: left; }
+    .tb-username { font-size: 13px; font-weight: 600; }
+    .tb-id { font-size: 11px; color: var(--dim); }
+
+    /* Signal indicator */
+    .signal-bars {
+      display: flex; align-items: flex-end; gap: 2px;
+      height: 16px;
+    }
+    .signal-bars span {
+      width: 4px; background: var(--green); border-radius: 1px;
+    }
+    .signal-bars span:nth-child(1) { height: 5px; }
+    .signal-bars span:nth-child(2) { height: 9px; }
+    .signal-bars span:nth-child(3) { height: 13px; }
+    .signal-bars span:nth-child(4) { height: 16px; }
+
+    /* ── Users Panel ────────────────────────── */
+    .users-panel {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 12px 0;
+    }
+
+    .panel-hdr {
+      font-family: var(--e);
+      font-size: 9px;
+      letter-spacing: 3.5px;
+      color: var(--dim);
+      padding: 0 2px 10px;
+      text-transform: uppercase;
+    }
+
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .user-card.speaking {
+      border-color: var(--green);
+      background: var(--green-lo);
+    }
+
+    /* Scanning shimmer on speaking */
+    .user-card.speaking::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg,
+        transparent 0%, rgba(0,230,118,.07) 50%, transparent 100%);
+      animation: shimmer 1.2s infinite;
+    }
+    @keyframes shimmer {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(100%); }
+    }
+
+    .user-card.selected {
+      border-color: var(--amber);
+      background: var(--amber-lo);
+    }
+
+    .avatar {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 16px;
+      color: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .user-info { flex: 1; min-width: 0; }
+    .u-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .u-meta { font-size: 11px; color: var(--dim); margin-top: 2px; }
+
+    .u-status { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .dot-online { color: var(--green); font-size: 11px; font-family: var(--e); }
+
+    /* Sound wave */
+    .waveform {
+      display: flex; align-items: center; gap: 2px; height: 18px;
+    }
+    .waveform span {
+      display: block; width: 3px;
+      background: var(--green);
+      border-radius: 2px;
+      animation: wv .7s infinite ease-in-out;
+    }
+    .waveform span:nth-child(1) { height: 6px; animation-delay: 0s; }
+    .waveform span:nth-child(2) { height: 14px; animation-delay: .12s; }
+    .waveform span:nth-child(3) { height: 10px; animation-delay: .24s; }
+    .waveform span:nth-child(4) { height: 4px; animation-delay: .36s; }
+    @keyframes wv {
+      0%,100% { transform: scaleY(.4); opacity: .5; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+
+    .empty-room {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--dim);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .empty-room div { font-size: 28px; margin-bottom: 8px; }
+
+    /* ── Controls ───────────────────────────── */
+    .controls {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+      flex-shrink: 0;
+    }
+
+    /* Status row */
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      min-height: 24px;
+    }
+
+    .tx-indicator {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--green);
+      opacity: 0;
+      transition: opacity .2s;
+      font-family: var(--e);
+      letter-spacing: 1px;
+    }
+    .tx-indicator.show { opacity: 1; }
+
+    .tx-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--red);
+      animation: txPulse .4s infinite alternate;
+    }
+    @keyframes txPulse {
+      from { transform: scale(.8); opacity: .6; }
+      to { transform: scale(1.1); opacity: 1; }
+    }
+
+    .mode-pill {
+      font-family: var(--e);
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--dim);
+    }
+
+    /* Mode buttons */
+    .mode-row {
+      display: flex; gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      color: var(--dim);
+      border-radius: 9px;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-family: var(--r);
+      cursor: pointer;
+      transition: all .2s;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .mode-btn.active {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: var(--amber-lo);
+    }
+    .mode-btn.emg-active {
+      border-color: var(--red);
+      color: var(--red);
+      background: var(--red-lo);
+      animation: emgFlash .6s infinite alternate;
+    }
+    @keyframes emgFlash {
+      from { background: var(--red-lo); }
+      to { background: rgba(255,61,61,.18); }
+    }
+    .mode-btn:active { transform: scale(.97); }
+
+    /* PTT */
+    .ptt-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .ptt-wrap { position: relative; }
+
+    /* Outer ring pulse */
+    .ptt-ring {
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      border: 1px solid rgba(245,166,35,.2);
+      transition: all .15s;
+    }
+
+    .ptt-btn {
+      width: 118px; height: 118px;
+      border-radius: 50%;
+      border: 2.5px solid var(--amber);
+      background: radial-gradient(circle at 38% 32%, var(--bg3), var(--bg2));
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: all .12s;
+      box-shadow:
+        0 0 20px rgba(245,166,35,.12),
+        inset 0 1px 0 rgba(255,255,255,.04),
+        inset 0 -2px 6px rgba(0,0,0,.4);
+      position: relative;
+    }
+
+    .ptt-btn .ico { font-size: 34px; margin-bottom: 4px; }
+    .ptt-btn .lbl {
+      font-family: var(--e);
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--dim);
+    }
+
+    .ptt-btn.tx {
+      border-color: var(--green);
+      background: radial-gradient(circle at 38% 32%, #0c2015, #081508);
+      box-shadow:
+        0 0 40px rgba(0,230,118,.35),
+        inset 0 1px 0 rgba(255,255,255,.04);
+      transform: scale(.96);
+    }
+    .ptt-btn.tx .lbl { color: var(--green); }
+    .ptt-btn.tx .ptt-ring {
+      border-color: rgba(0,230,118,.3);
+      inset: -14px;
+    }
+
+    /* Side buttons */
+    .side-btn {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 20px;
+      transition: all .2s;
+      box-shadow: 0 2px 8px rgba(0,0,0,.3);
+    }
+    .side-btn span {
+      font-size: 9px;
+      font-family: var(--e);
+      color: var(--dim);
+      letter-spacing: 1px;
+      margin-top: 1px;
+    }
+    .side-btn:active { transform: scale(.94); }
+    .side-btn.log-btn { font-size: 18px; }
+
+    /* ═══════════════════════════════════════════
+       EMERGENCY OVERLAY
+    ═══════════════════════════════════════════ */
+    #emg-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(255,30,30,.1);
+      backdrop-filter: blur(6px);
+      z-index: 8000;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    #emg-overlay.on { display: flex; }
+
+    .emg-card {
+      background: #140505;
+      border: 2px solid var(--red);
+      border-radius: 18px;
+      padding: 36px 24px;
+      text-align: center;
+      width: 100%; max-width: 320px;
+      box-shadow: 0 0 80px rgba(255,61,61,.5);
+      animation: emgCard .5s infinite alternate;
+    }
+    @keyframes emgCard {
+      from { box-shadow: 0 0 40px rgba(255,61,61,.3); }
+      to { box-shadow: 0 0 90px rgba(255,61,61,.6); }
+    }
+
+    .emg-icon { font-size: 52px; margin-bottom: 14px; }
+    .emg-title { font-size: 24px; font-weight: 700; color: var(--red); margin-bottom: 8px; }
+    .emg-who { font-size: 14px; color: var(--dim); margin-bottom: 24px; line-height: 1.6; }
+
+    .emg-dismiss {
+      background: var(--red);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 40px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: var(--r);
+      cursor: pointer;
+    }
+    .emg-dismiss:active { opacity: .85; }
+
+    /* ═══════════════════════════════════════════
+       LOG PANEL
+    ═══════════════════════════════════════════ */
+    #log-panel {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.8);
+      backdrop-filter: blur(4px);
+      z-index: 7000;
+      align-items: flex-end;
+    }
+    #log-panel.on { display: flex; }
+
+    .log-sheet {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      padding: 20px;
+      width: 100%;
+      max-height: 75dvh;
+      display: flex; flex-direction: column;
+    }
+
+    .log-hdr {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px;
+    }
+    .log-title { font-size: 16px; font-weight: 600; }
+    .log-close {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; color: var(--dim);
+    }
+
+    .log-list { overflow-y: auto; flex: 1; }
+
+    .log-row {
+      display: flex; gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--dim2);
+      font-size: 12px;
+    }
+    .log-time { color: var(--dim); font-family: var(--e); font-size: 11px; flex-shrink: 0; }
+    .log-from { color: var(--amber); font-weight: 600; }
+    .log-type { font-family: var(--e); font-size: 10px; letter-spacing: 1px; }
+    .log-type.emg { color: var(--red); }
+    .log-type.pvt { color: var(--blue); }
+    .log-type.bcast { color: var(--green); }
+
+    /* ═══════════════════════════════════════════
+       TOAST
+    ═══════════════════════════════════════════ */
+    .toast {
+      position: fixed;
+      bottom: 110px; left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-size: 13px;
+      z-index: 9500;
+      opacity: 0;
+      transition: all .25s;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ═══════════════════════════════════════════
+       SCROLLBAR
+    ═══════════════════════════════════════════ */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--dim2); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════ LOGIN ═══════════════════ -->
+<div id="s-login" class="screen active">
+  <div class="brand">
+    <div class="brand-tag">Haramain Medical City · Security</div>
+    <div class="brand-name">نداء الأمن 🛡️</div>
+    <div class="brand-sub">نظام الاتصال الميداني الفوري</div>
+  </div>
+
+  <div class="login-box">
+    <div class="field">
+      <label>FULL NAME // الاسم</label>
+      <input type="text" id="i-name" placeholder="أدخل اسمك الكامل" autocomplete="name">
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>EMP. ID // الرقم الوظيفي</label>
+        <input type="text" id="i-id" placeholder="48927" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label>ROLE // الصلاحية</label>
+        <select id="i-role">
+          <option value="guard">🛡️ حارس</option>
+          <option value="supervisor">🔑 مشرف</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>CHANNEL // القناة</label>
+      <input type="text" id="i-room" value="HARAMAIN-A1" placeholder="اسم القناة">
+    </div>
+
+    <button class="btn-join" id="join-btn">انضم للقناة ←</button>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN ════════════════════ -->
+<div id="s-main" class="screen">
+
+  <!-- Emergency overlay -->
+  <div id="emg-overlay">
+    <div class="emg-card">
+      <div class="emg-icon">🚨</div>
+      <div class="emg-title">نداء طوارئ</div>
+      <div class="emg-who" id="emg-who">...</div>
+      <button class="emg-dismiss" id="emg-ok">✓ تم الاستلام</button>
+    </div>
+  </div>
+
+  <!-- Log panel -->
+  <div id="log-panel">
+    <div class="log-sheet">
+      <div class="log-hdr">
+        <div class="log-title">📋 سجل النداءات</div>
+        <div class="log-close" id="log-close">✕</div>
+      </div>
+      <div class="log-list" id="log-list">
+        <div style="text-align:center;color:var(--dim);padding:30px;font-size:13px">لا يوجد سجلات</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="tb-left">
+        <div class="live-dot"></div>
+        <div>
+          <div class="channel-name" id="disp-room">---</div>
+          <div class="online-badge"><span id="disp-count">1</span> متصل الآن</div>
+        </div>
+      </div>
+      <div class="tb-right">
+        <div class="tb-username" id="disp-name">--</div>
+        <div class="tb-id" id="disp-id">--</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users -->
+  <div class="users-panel">
+    <div class="panel-hdr">الوحدات المتصلة</div>
+    <div id="users-list"></div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="status-row">
+      <div class="tx-indicator" id="tx-ind">
+        <div class="tx-dot"></div>
+        <span id="tx-text">إرسال...</span>
+      </div>
+      <div class="mode-pill" id="mode-pill">BROADCAST</div>
+    </div>
+
+    <div class="mode-row">
+      <button class="mode-btn active" data-mode="broadcast">📢<br>عام</button>
+      <button class="mode-btn" data-mode="private">👤<br>فردي</button>
+      <button class="mode-btn" id="emg-btn">🚨<br>طوارئ</button>
+    </div>
+
+    <div class="ptt-row">
+      <!-- Log btn -->
+      <div class="side-btn log-btn" id="log-open-btn" title="السجل">
+        📋<span>سجل</span>
+      </div>
+
+      <!-- PTT -->
+      <div class="ptt-wrap">
+        <div class="ptt-ring" id="ptt-ring"></div>
+        <div class="ptt-btn" id="ptt-btn" role="button" aria-label="اضغط وتكلم">
+          <div class="ico">🎙️</div>
+          <div class="lbl" id="ptt-lbl">HOLD TALK</div>
+        </div>
+      </div>
+
+      <!-- Mute side -->
+      <div class="side-btn" id="mute-btn" title="كتم">
+        🔊<span>صوت</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+'use strict';
+
+// ── Audio context ──────────────────────────────────────────────────────────────
+let actx = null;
+function getACtx() {
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  return actx;
+}
+
+function beep(freq, dur, vol = 0.3) {
+  try {
+    const ctx = getACtx();
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.connect(g); g.connect(ctx.destination);
+    osc.frequency.value = freq;
+    osc.type = 'sine';
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + dur);
+  } catch (_) {}
+}
+
+function alertSound(isAlert) {
+  const freqs = isAlert ? [880, 0, 880, 0, 660] : [660, 880, 660];
+  let t = getACtx().currentTime;
+  freqs.forEach(f => {
+    if (f > 0) beep(f, 0.18, 0.5);
+    t += 0.22;
+  });
+}
+
+function vibrate(pattern) {
+  try { navigator.vibrate && navigator.vibrate(pattern); } catch (_) {}
+}
+
+// ── Toast ──────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ── App State ──────────────────────────────────────────────────────────────────
+const App = {
+  socket: null,
+  stream: null,          // local MediaStream
+  peers: new Map(),      // socketId → RTCPeerConnection
+  remotes: new Map(),    // socketId → HTMLAudioElement
+  users: new Map(),      // socketId → userInfo
+  me: null,
+  mode: 'broadcast',
+  selectedPeer: null,    // socketId for private
+  talking: false,
+  muted: false,
+  localLog: [],          // local call log
+
+  ICE_CONFIG: {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' },
+    ]
+  },
+
+  // ── JOIN ──────────────────────────────────────────────────────────────────
+  async join() {
+    const name   = document.getElementById('i-name').value.trim();
+    const empId  = document.getElementById('i-id').value.trim();
+    const role   = document.getElementById('i-role').value;
+    const room   = document.getElementById('i-room').value.trim().toUpperCase();
+
+    if (!name || !empId || !room) {
+      showToast('⚠️ يرجى تعبئة جميع الحقول');
+      return;
+    }
+
+    document.getElementById('join-btn').textContent = '⏳ جارٍ الاتصال...';
+    document.getElementById('join-btn').disabled = true;
+
+    // Mic permission first
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, sampleRate: 48000 },
+        video: false
+      });
+      this.stream.getAudioTracks().forEach(t => t.enabled = false); // muted by default
+    } catch (err) {
+      showToast('⚠️ يجب السماح بالوصول للميكروفون');
+      document.getElementById('join-btn').textContent = 'انضم للقناة ←';
+      document.getElementById('join-btn').disabled = false;
+      return;
+    }
+
+    this.me = { name, empId, role, room };
+
+    // Connect
+    this.socket = io({ transports: ['websocket', 'polling'] });
+    this._setupSocket();
+
+    this.socket.emit('join', { username: name, employeeId: empId, role, room });
+
+    // Show main
+    document.getElementById('s-login').classList.remove('active');
+    document.getElementById('s-main').classList.add('active');
+    document.getElementById('disp-room').textContent = room;
+    document.getElementById('disp-name').textContent = name;
+    document.getElementById('disp-id').textContent = empId;
+
+    this._renderUsers();
+  },
+
+  // ── SOCKET ────────────────────────────────────────────────────────────────
+  _setupSocket() {
+    const s = this.socket;
+
+    s.on('room-users', async (userList) => {
+      for (const u of userList) {
+        this.users.set(u.socketId, u);
+        await this._createPeer(u.socketId, true);  // we initiate
+      }
+      this._renderUsers();
+    });
+
+    s.on('user-joined', async (u) => {
+      this.users.set(u.socketId, u);
+      await this._createPeer(u.socketId, false); // they will initiate
+      this._renderUsers();
+      showToast(`🟢 ${u.username} انضم`);
+      beep(700, 0.1, 0.2);
+    });
+
+    s.on('user-left', ({ socketId, username }) => {
+      showToast(`🔴 ${username || 'مستخدم'} غادر`);
+      this.users.delete(socketId);
+      if (this.peers.has(socketId)) {
+        this.peers.get(socketId).close();
+        this.peers.delete(socketId);
+      }
+      if (this.remotes.has(socketId)) {
+        const a = this.remotes.get(socketId);
+        a.srcObject = null;
+        this.remotes.delete(socketId);
+      }
+      if (this.selectedPeer === socketId) this.selectedPeer = null;
+      this._renderUsers();
+    });
+
+    s.on('signal', async ({ from, signal }) => {
+      if (!this.peers.has(from)) {
+        await this._createPeer(from, false);
+      }
+      const pc = this.peers.get(from);
+      if (!pc) return;
+      try {
+        if (signal.type === 'offer') {
+          await pc.setRemoteDescription(new RTCSessionDescription(signal));
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          s.emit('signal', { to: from, signal: pc.localDescription });
+        } else if (signal.type === 'answer') {
+          await pc.setRemoteDescription(new RTCSessionDescription(signal));
+        } else if (signal.candidate) {
+          await pc.addIceCandidate(new RTCIceCandidate(signal)).catch(() => {});
+        }
+      } catch (e) { console.warn('Signal error:', e); }
+    });
+
+    s.on('speaking', ({ socketId, speaking, username, isPrivate }) => {
+      const u = this.users.get(socketId);
+      if (u) {
+        u.speaking = speaking;
+        this._renderUsers();
+        if (speaking && isPrivate) showToast(`🔒 خاص من ${username}`);
+      }
+    });
+
+    s.on('emergency', ({ username, employeeId }) => {
+      alertSound(true);
+      vibrate([300, 100, 300, 100, 300]);
+      document.getElementById('emg-who').textContent =
+        `${username} (${employeeId}) أرسل نداء طوارئ!`;
+      document.getElementById('emg-overlay').classList.add('on');
+    });
+
+    s.on('call-log', (log) => this._showLog(log));
+  },
+
+  // ── WebRTC peer ────────────────────────────────────────────────────────────
+  async _createPeer(socketId, initiator) {
+    if (this.peers.has(socketId)) return;
+
+    const pc = new RTCPeerConnection(this.ICE_CONFIG);
+
+    // Add local track (muted initially)
+    if (this.stream) {
+      this.stream.getTracks().forEach(t => pc.addTrack(t, this.stream));
+    }
+
+    // Receive remote audio
+    pc.ontrack = (evt) => {
+      let audio = this.remotes.get(socketId);
+      if (!audio) {
+        audio = new Audio();
+        audio.autoplay = true;
+        audio.volume = this.muted ? 0 : 1;
+        this.remotes.set(socketId, audio);
+      }
+      audio.srcObject = evt.streams[0];
+      audio.play().catch(() => {});
+    };
+
+    pc.onicecandidate = (evt) => {
+      if (evt.candidate) {
+        this.socket.emit('signal', { to: socketId, signal: evt.candidate });
+      }
+    };
+
+    pc.onconnectionstatechange = () => {
+      console.log(`[${socketId}] state: ${pc.connectionState}`);
+    };
+
+    this.peers.set(socketId, pc);
+
+    if (initiator) {
+      try {
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        this.socket.emit('signal', { to: socketId, signal: pc.localDescription });
+      } catch (e) { console.error('Offer failed:', e); }
+    }
+  },
+
+  // ── PTT ────────────────────────────────────────────────────────────────────
+  startTalk(e) {
+    if (e) e.preventDefault();
+    if (!this.stream || this.talking) return;
+
+    if (this.mode === 'private' && !this.selectedPeer) {
+      showToast('👆 اختر مستخدماً أولاً');
+      vibrate([50]);
+      return;
+    }
+
+    this.talking = true;
+    this.stream.getAudioTracks().forEach(t => t.enabled = true);
+
+    // UI
+    const btn = document.getElementById('ptt-btn');
+    btn.classList.add('tx');
+    document.getElementById('ptt-lbl').textContent = 'TX...';
+    document.getElementById('tx-ind').classList.add('show');
+
+    const target = this.mode === 'broadcast' ? 'all' : this.selectedPeer;
+    const u = this.selectedPeer ? this.users.get(this.selectedPeer) : null;
+    document.getElementById('tx-text').textContent =
+      this.mode === 'broadcast' ? 'إرسال عام...' : `خاص → ${u?.username || '...'}`;
+
+    beep(850, 0.06, 0.25);
+    vibrate([40]);
+
+    this.socket.emit('speaking', { speaking: true, target, mode: this.mode });
+    this._logCall(this.mode, target);
+  },
+
+  stopTalk(e) {
+    if (e) e.preventDefault();
+    if (!this.talking) return;
+
+    this.talking = false;
+    this.stream.getAudioTracks().forEach(t => t.enabled = false);
+
+    // UI
+    document.getElementById('ptt-btn').classList.remove('tx');
+    document.getElementById('ptt-lbl').textContent = 'HOLD TALK';
+    document.getElementById('tx-ind').classList.remove('show');
+
+    beep(600, 0.05, 0.15);
+    vibrate([25]);
+
+    const target = this.mode === 'broadcast' ? 'all' : this.selectedPeer;
+    this.socket.emit('speaking', { speaking: false, target, mode: this.mode });
+  },
+
+  // ── MODE ───────────────────────────────────────────────────────────────────
+  setMode(mode) {
+    this.mode = mode;
+    this.selectedPeer = null;
+    document.querySelectorAll('.mode-btn[data-mode]').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === mode);
+    });
+    const labels = { broadcast: 'BROADCAST', private: 'PRIVATE' };
+    document.getElementById('mode-pill').textContent = labels[mode] || mode.toUpperCase();
+    this._renderUsers();
+  },
+
+  selectUser(socketId) {
+    if (this.mode !== 'private') this.setMode('private');
+    this.selectedPeer = socketId;
+    const u = this.users.get(socketId);
+    showToast(`👤 تم الاختيار: ${u?.username}`);
+    this._renderUsers();
+  },
+
+  // ── EMERGENCY ──────────────────────────────────────────────────────────────
+  triggerEmergency() {
+    if (this.me?.role !== 'supervisor') {
+      showToast('⚠️ صلاحية الطوارئ للمشرفين فقط');
+      return;
+    }
+    if (!confirm('⚠️ إرسال نداء طوارئ لجميع الوحدات؟')) return;
+    this.socket.emit('emergency');
+    alertSound(false);
+    vibrate([200, 80, 200]);
+    document.getElementById('emg-btn').classList.add('emg-active');
+    setTimeout(() => document.getElementById('emg-btn').classList.remove('emg-active'), 8000);
+  },
+
+  dismissEmergency() {
+    document.getElementById('emg-overlay').classList.remove('on');
+    vibrate([30]);
+  },
+
+  // ── MUTE ───────────────────────────────────────────────────────────────────
+  toggleMute() {
+    this.muted = !this.muted;
+    this.remotes.forEach(a => a.volume = this.muted ? 0 : 1);
+    const btn = document.getElementById('mute-btn');
+    btn.innerHTML = this.muted
+      ? '🔇<span>مكتوم</span>'
+      : '🔊<span>صوت</span>';
+    showToast(this.muted ? '🔇 الصوت مكتوم' : '🔊 الصوت مفعّل');
+  },
+
+  // ── LOG ────────────────────────────────────────────────────────────────────
+  openLog() {
+    if (this.me?.role === 'supervisor') {
+      this.socket.emit('get-log');
+    } else {
+      this._showLog(this.localLog);
+    }
+    document.getElementById('log-panel').classList.add('on');
+  },
+
+  _showLog(log) {
+    const list = document.getElementById('log-list');
+    if (!log || log.length === 0) {
+      list.innerHTML = '<div style="text-align:center;color:var(--dim);padding:30px;font-size:13px">لا يوجد سجلات</div>';
+      return;
+    }
+    list.innerHTML = [...log].reverse().map(entry => {
+      const t = new Date(entry.time);
+      const timeStr = t.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+      const modeClass = entry.mode === 'EMERGENCY' ? 'emg' : entry.mode === 'private' ? 'pvt' : 'bcast';
+      const modeLabel = entry.mode === 'EMERGENCY' ? '🚨 طوارئ' : entry.mode === 'private' ? '🔒 خاص' : '📢 عام';
+      return `
+        <div class="log-row">
+          <div class="log-time">${timeStr}</div>
+          <div style="flex:1">
+            <span class="log-from">${entry.from}</span>
+            <span style="color:var(--dim);margin:0 4px">·</span>
+            <span class="log-type ${modeClass}">${modeLabel}</span>
+          </div>
+        </div>`;
+    }).join('');
+  },
+
+  _logCall(mode, target) {
+    this.localLog.push({
+      from: this.me.name,
+      empId: this.me.empId,
+      mode,
+      target,
+      room: this.me.room,
+      time: new Date().toISOString()
+    });
+    if (this.localLog.length > 100) this.localLog.shift();
+  },
+
+  // ── RENDER ─────────────────────────────────────────────────────────────────
+  _renderUsers() {
+    const list = document.getElementById('users-list');
+    const count = this.users.size + 1;
+    document.getElementById('disp-count').textContent = count;
+
+    if (this.users.size === 0) {
+      list.innerHTML = `
+        <div class="empty-room">
+          <div>📡</div>
+          في انتظار الوحدات الأخرى...<br>
+          <span style="font-size:11px;opacity:.6">شارك رمز القناة مع فريقك</span>
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = [...this.users.values()].map(u => {
+      const initial = (u.username || '?')[0];
+      const isSelected = this.selectedPeer === u.socketId;
+      const isSpeaking = !!u.speaking;
+      const roleLabel = u.role === 'supervisor' ? '🔑 مشرف' : '🛡️ حارس';
+
+      return `
+        <div class="user-card ${isSpeaking ? 'speaking' : ''} ${isSelected ? 'selected' : ''}"
+             onclick="App.selectUser('${u.socketId}')">
+          <div class="avatar">${initial}</div>
+          <div class="user-info">
+            <div class="u-name">${u.username}</div>
+            <div class="u-meta">${roleLabel} · ${u.employeeId}</div>
+          </div>
+          <div class="u-status">
+            ${isSpeaking
+              ? `<div class="waveform"><span></span><span></span><span></span><span></span></div>`
+              : `<span class="dot-online">⬤ متصل</span>`
+            }
+          </div>
+        </div>`;
+    }).join('');
+  }
+};
+
+// ── Event Wiring ───────────────────────────────────────────────────────────────
+document.getElementById('join-btn').addEventListener('click', () => App.join());
+
+// Mode buttons
+document.querySelectorAll('.mode-btn[data-mode]').forEach(btn => {
+  btn.addEventListener('click', () => App.setMode(btn.dataset.mode));
+});
+
+// Emergency
+document.getElementById('emg-btn').addEventListener('click', () => App.triggerEmergency());
+document.getElementById('emg-ok').addEventListener('click', () => App.dismissEmergency());
+
+// PTT — touch + mouse
+const pttBtn = document.getElementById('ptt-btn');
+
+pttBtn.addEventListener('mousedown', e => App.startTalk(e));
+pttBtn.addEventListener('mouseup', e => App.stopTalk(e));
+pttBtn.addEventListener('mouseleave', e => App.stopTalk(e));
+pttBtn.addEventListener('touchstart', e => App.startTalk(e), { passive: false });
+pttBtn.addEventListener('touchend', e => App.stopTalk(e), { passive: false });
+pttBtn.addEventListener('touchcancel', e => App.stopTalk(e), { passive: false });
+
+// Mute + Log
+document.getElementById('mute-btn').addEventListener('click', () => App.toggleMute());
+document.getElementById('log-open-btn').addEventListener('click', () => App.openLog());
+document.getElementById('log-close').addEventListener('click', () => {
+  document.getElementById('log-panel').classList.remove('on');
+});
+
+// Enter key on login
+document.getElementById('i-room').addEventListener('keypress', e => {
+  if (e.key === 'Enter') App.join();
+});
+
+// ── PWA Service Worker ─────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
